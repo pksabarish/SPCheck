@@ -1,0 +1,18 @@
+#
+# Build stage
+FROM maven:3.8.3-openjdk-17 AS
+COPY . .
+RUN mvn clean install
+
+# Package stage
+
+# Step 1: Use a lightweight Java runtime as the base image
+FROM eclipse-temurin:17-jdk
+
+COPY --from=build /target/SPCheck-0.0.1-SNAPSHOT.jar app.jar
+
+# Step 4: Expose the port your Spring Boot app runs on (default is 8080)
+EXPOSE 8080
+
+# Step 5: Command to run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]
